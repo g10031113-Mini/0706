@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暑期特教輔導：快樂認識雲朵</title>
+    <style>
+        :root {
+            --bg-color: #FFF5F5;      /* 溫柔粉白 */
+            --macaron-pink: #FFD1DC;  /* 馬卡龍粉 */
+            --macaron-blue: #C3E6FC;  /* 馬卡龍藍 */
+            --macaron-green: #C8E6C9; /* 馬卡龍綠 */
+            --macaron-yellow: #FFF9C4;/* 馬卡龍黃 */
+            --macaron-purple: #E1BEE7;/* 馬卡龍紫 */
+            --text-color: #5D4037;    /* 深可可色 */
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #6A1B9A;
+            text-shadow: 2px 2px #FFF;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            background-color: #FFF;
+            padding: 10px 25px;
+            border-radius: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            font-weight: bold;
+            border: 2px dashed var(--macaron-pink);
+        }
+
+        .game-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 1100px;
+            gap: 30px;
+        }
+
+        .column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card {
+            background-color: white;
+            border: 4px solid transparent;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.08);
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 名字卡片樣式 */
+        .name-card {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background-color: var(--macaron-blue);
+            min-height: 80px;
+        }
+
+        /* 圖片卡片樣式 */
+        .image-card {
+            background-color: var(--macaron-pink);
+            flex-direction: column;
+            min-height: 180px;
+            padding: 10px;
+        }
+
+        .image-card img {
+            width: 100%;
+            max-width: 240px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 3px solid #FFF;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* 提示文字（視覺線索） */
+        .image-hint {
+            font-size: 1.1rem;
+            margin-top: 10px;
+            color: #4E342E;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 3px 12px;
+            border-radius: 10px;
+        }
+
+        /* 互動效果 */
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.12);
+        }
+
+        .card.selected {
+            border-color: #673AB7;
+            background-color: var(--macaron-yellow) !important;
+            transform: scale(1.03);
+        }
+
+        .card.matched {
+            background-color: var(--macaron-green) !important;
+            border-color: #4CAF50;
+            color: #2E7D32;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.7;
+        }
+
+        /* 答錯時的搖晃動畫 */
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+            border-color: #FF5252 !important;
+        }
+
+        /* 成功彈出視窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .modal-content {
+            background-color: #FFF;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 8px solid var(--macaron-purple);
+        }
+
+        .modal-content h2 {
+            font-size: 3rem;
+            color: #E91E63;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .modal-btn {
+            background-color: var(--macaron-blue);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .modal-btn:hover {
+            background-color: #90CAF9;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>☁️ 快樂認識雲朵 ☁️</h1>
+    <div class="subtitle">👉 請先點一個【左邊名稱】，再點選【右邊正確的圖片】吧！</div>
+
+    <div class="game-container">
+        <div class="column" id="names-column"></div>
+        <div class="column" id="images-column"></div>
+    </div>
+
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <h2>🎉 太棒了！ 🎉</h2>
+            <p style="font-size: 1.8rem; font-weight: bold;">你認識了所有的雲朵！</p>
+            <p style="font-size: 1.4rem; color: #7b1fa2;">你是最棒的雲朵小達人 ⛅</p>
+            <button class="modal-btn" onclick="resetGame()">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 雲朵資料設定（內建高畫質真實雲朵 Unsplash 圖片網址）
+        const cloudData = [
+            { id: 'cumulus', name: '積雲', hint: '☁️ 像一朵朵大棉花糖', image: 'https://images.unsplash.com/photo-1501630834273-4b5604d2ee31?w=400&auto=format&fit=crop&q=60' },
+            { id: 'cirrus', name: '卷雲', hint: '🪶 高空上的輕柔羽毛', image: 'https://images.unsplash.com/photo-1581236831070-4f535359a1bb?w=400&auto=format&fit=crop&q=60' },
+            { id: 'altocumulus', name: '高積雲', hint: '🐑 像一團團的小綿羊毛', image: 'https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?w=400&auto=format&fit=crop&q=60' },
+            { id: 'cirrocumulus', name: '卷積雲', hint: '🐟 密密麻麻的魚鱗波紋', image: 'https://images.unsplash.com/photo-1569003339405-ea396a5a8a90?w=400&auto=format&fit=crop&q=60' },
+            { id: 'stratus', name: '層雲', hint: '🌫️ 像一層大霧把天遮住', image: 'https://images.unsplash.com/photo-1494005612480-90f50fd9376f?w=400&auto=format&fit=crop&q=60' },
+            { id: 'nimbostratus', name: '雨層雲', hint: '🌧️ 暗暗的烏雲，快下雨了', image: 'https://images.unsplash.com/photo-1428908728789-d2de25dbd4e2?w=400&auto=format&fit=crop&q=60' }
+        ];
+
+        let selectedNameCard = null;
+        let selectedImageCard = null;
+        let matchedCount = 0;
+
+        // 瀏覽器免外部檔案原生音效
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'success') {
+                // 輕快的叮咚聲
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'error') {
+                // 提示錯誤的低沉嘟嘟聲
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime); 
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            }
+        }
+
+        // 洗牌函數
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        // 初始化遊戲
+        function initGame() {
+            const namesColumn = document.getElementById('names-column');
+            const imagesColumn = document.getElementById('images-column');
+            namesColumn.innerHTML = '';
+            imagesColumn.innerHTML = '';
+            matchedCount = 0;
+            selectedNameCard = null;
+            selectedImageCard = null;
+
+            const shuffledNames = shuffle([...cloudData]);
+            const shuffledImages = shuffle([...cloudData]);
+
+            // 生成左側名稱
+            shuffledNames.forEach(cloud => {
+                const card = document.createElement('div');
+                card.className = 'card name-card';
+                card.innerText = cloud.name;
+                card.dataset.id = cloud.id;
+                card.addEventListener('click', handleNameClick);
+                namesColumn.appendChild(card);
+            });
+
+            // 生成右側圖片
+            shuffledImages.forEach(cloud => {
+                const card = document.createElement('div');
+                card.className = 'card image-card';
+                card.dataset.id = cloud.id;
+
+                const img = document.createElement('img');
+                img.src = cloud.image;
+                img.alt = cloud.name;
+
+                const hint = document.createElement('div');
+                hint.className = 'image-hint';
+                hint.innerText = cloud.hint;
+
+                card.appendChild(img);
+                card.appendChild(hint);
+                card.addEventListener('click', handleImageClick);
+                imagesColumn.appendChild(card);
+            });
+        }
+
+        function handleNameClick(e) {
+            initAudio(); // 活化音效環境
+            const card = e.currentTarget;
+            if (card.classList.contains('matched')) return;
+
+            if (selectedNameCard) {
+                selectedNameCard.classList.remove('selected');
+            }
+            selectedNameCard = card;
+            selectedNameCard.classList.add('selected');
+
+            checkMatch();
+        }
+
+        function handleImageClick(e) {
+            initAudio();
+            const card = e.currentTarget;
+            if (card.classList.contains('matched')) return;
+
+            if (!selectedNameCard) {
+                playSound('error');
+                card.classList.add('shake');
+                setTimeout(() => card.classList.remove('shake'), 400);
+                return;
+            }
+
+            if (selectedImageCard) {
+                selectedImageCard.classList.remove('selected');
+            }
+            selectedImageCard = card;
+            selectedImageCard.classList.add('selected');
+
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (selectedNameCard && selectedImageCard) {
+                if (selectedNameCard.dataset.id === selectedImageCard.dataset.id) {
+                    // 配對成功
+                    playSound('success');
+                    selectedNameCard.classList.remove('selected');
+                    selectedImageCard.classList.remove('selected');
+                    selectedNameCard.classList.add('matched');
+                    selectedImageCard.classList.add('matched');
+                    
+                    selectedNameCard = null;
+                    selectedImageCard = null;
+                    matchedCount++;
+
+                    if (matchedCount === cloudData.length) {
+                        setTimeout(() => {
+                            document.getElementById('success-modal').style.display = 'flex';
+                        }, 400);
+                    }
+                } else {
+                    // 配對失敗
+                    playSound('error');
+                    const tempName = selectedNameCard;
+                    const tempImage = selectedImageCard;
+                    
+                    tempName.classList.add('shake');
+                    tempImage.classList.add('shake');
+                    
+                    selectedNameCard.classList.remove('selected');
+                    selectedImageCard.classList.remove('selected');
+                    selectedNameCard = null;
+                    selectedImageCard = null;
+
+                    setTimeout(() => {
+                        tempName.classList.remove('shake');
+                        tempImage.classList.remove('shake');
+                    }, 400);
+                }
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('success-modal').style.display = 'none';
+            initGame();
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
